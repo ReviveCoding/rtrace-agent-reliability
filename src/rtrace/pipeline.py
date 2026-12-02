@@ -58,9 +58,13 @@ def _paired_bootstrap(
     difference = candidate.to_numpy(dtype=float) - baseline.to_numpy(dtype=float)
     if len(difference) == 0:
         return {"mean_difference": float("nan"), "ci_low": float("nan"), "ci_high": float("nan")}
-    draws = np.array(
-        [rng.choice(difference, size=len(difference), replace=True).mean() for _ in range(samples)]
-    )
+    draws = np.empty(max(0, samples), dtype=float)
+    # Bound the sampled matrix while retaining draw order and per-row reductions.
+    batch_size = max(1, min(128, 32768 // len(difference)))
+    for start in range(0, samples, batch_size):
+        stop = min(start + batch_size, samples)
+        batch = rng.choice(difference, size=(stop - start, len(difference)), replace=True)
+        draws[start:stop] = batch.mean(axis=1)
     return {
         "mean_difference": float(difference.mean()),
         "ci_low": float(np.quantile(draws, 0.025)),
@@ -221,8 +225,10 @@ def _select_c5_operating_point(
     development_size = max(1, len(tasks))
     tolerance = 1.0 / development_size
     rows: list[dict[str, Any]] = []
+    if capacities:
+        development_scores = critic.score(development_frame)
     for capacity in capacities:
-        threshold = choose_threshold(critic.score(development_frame), capacity)
+        threshold = choose_threshold(development_scores, capacity)
         router = DecisionRouter(
             threshold=threshold,
             conservative_threshold=threshold * conservative_multiplier,
