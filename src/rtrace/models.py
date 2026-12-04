@@ -228,32 +228,41 @@ class RiskCritic:
         logits = np.log(raw / (1 - raw))
         return np.column_stack([logits, frame["runtime_prior"].astype(float).to_numpy()])
 
-    def calibrate(self, frame: pd.DataFrame, regularization: float = 0.05) -> RiskCritic:
-        if self.model is None or self.features is None:
-            raise RuntimeError("fit before calibrate")
-        if regularization <= 0:
-            raise ValueError("regularization must be positive")
-        matrix = frame[self.features].astype(float)
-        labels = frame["critical_label"].astype(int)
-        raw = np.clip(self.model.predict_proba(matrix)[:, 1], 1e-5, 1 - 1e-5)
-        self.calibration_regularization = float(regularization)
-        self.calibration_uses_runtime_prior = True
-        if labels.nunique() > 1:
-            self.calibrator = LogisticRegression(
-                C=float(regularization),
-                random_state=self.random_state,
-            ).fit(self._calibration_matrix(raw, frame), labels)
-        return self
-
-    def score(self, frame: pd.DataFrame) -> np.ndarray:
+    def raw_scores(self, frame: pd.DataFrame) -> np.ndarray:
         if self.features is None or self.model is None:
             raise RuntimeError("critic is not fitted")
         missing = [feature for feature in self.features if feature not in frame]
         if missing:
             raise ValueError(f"scoring frame missing features: {missing}")
-        raw = np.clip(
-            self.model.predict_proba(frame[self.features].astype(float))[:, 1], 1e-5, 1 - 1e-5
-        )
+        probabilities = self.model.predict_proba(frame[self.features].astype(float))[:, 1]
+        return np.clip(probabilities, 1e-5, 1 - 1e-5)
+
+    def calibrate_prepared(
+        self, labels: pd.Series, matrix: np.ndarray | None, regularization: float
+    ) -> RiskCritic:
+        if regularization <= 0:
+            raise ValueError("regularization must be positive")
+        self.calibration_regularization = float(regularization)
+        self.calibration_uses_runtime_prior = True
+        if matrix is not None:
+            self.calibrator = LogisticRegression(
+                C=float(regularization),
+                random_state=self.random_state,
+            ).fit(matrix, labels)
+        return self
+
+    def calibrate(self, frame: pd.DataFrame, regularization: float = 0.05) -> RiskCritic:
+        if self.model is None or self.features is None:
+            raise RuntimeError("fit before calibrate")
+        if regularization <= 0:
+            raise ValueError("regularization must be positive")
+        raw = self.raw_scores(frame)
+        labels = frame["critical_label"].astype(int)
+        matrix = self._calibration_matrix(raw, frame) if labels.nunique() > 1 else None
+        return self.calibrate_prepared(labels, matrix, regularization)
+
+    def score(self, frame: pd.DataFrame) -> np.ndarray:
+        raw = self.raw_scores(frame)
         if self.calibrator is None:
             return raw
         if self.calibration_uses_runtime_prior:
