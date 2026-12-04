@@ -179,11 +179,28 @@ def _select_calibration_regularization(
     """
     rows: list[dict[str, Any]] = []
     variants: dict[float, RiskCritic] = {}
+    calibration_labels = calibration_frame["critical_label"].astype(int)
+    labels = development_frame["critical_label"].astype(int).to_numpy()
+    calibration_raw = critic.raw_scores(calibration_frame)
+    development_raw = critic.raw_scores(development_frame)
+    calibration_matrix = (
+        critic._calibration_matrix(calibration_raw, calibration_frame)
+        if calibration_labels.nunique() > 1
+        else None
+    )
+    development_matrix = (
+        critic._calibration_matrix(development_raw, development_frame)
+        if calibration_matrix is not None or critic.calibrator is not None
+        else None
+    )
     for regularization in candidates:
         value = float(regularization)
-        model = copy.deepcopy(critic).calibrate(calibration_frame, regularization=value)
-        scores = model.score(development_frame)
-        labels = development_frame["critical_label"].astype(int).to_numpy()
+        model = copy.copy(critic).calibrate_prepared(calibration_labels, calibration_matrix, value)
+        scores = (
+            development_raw
+            if model.calibrator is None
+            else model.calibrator.predict_proba(development_matrix)[:, 1]
+        )
         rows.append(
             {
                 "candidate_id": candidate_id,
@@ -199,7 +216,11 @@ def _select_calibration_regularization(
     )
     selected_regularization = float(table.iloc[0]["regularization"])
     table["selected"] = table["regularization"] == selected_regularization
-    return variants[selected_regularization], table
+    selected = variants[selected_regularization]
+    selected.features = list(critic.features) if critic.features is not None else None
+    if selected.calibrator is critic.calibrator:
+        selected.calibrator = copy.deepcopy(critic.calibrator)
+    return selected, table
 
 
 def _select_c5_operating_point(
