@@ -5,7 +5,7 @@ from typing import Any
 
 import pandas as pd
 
-from .policy import PolicyEngine
+from .policy import PREFLIGHT_ACTION, PREFLIGHT_TARGET, PolicyEngine
 from .schemas import ActionCandidate, TaskCard
 from .state import StateStore
 
@@ -80,14 +80,10 @@ def resolved_preflight_context(task: TaskCard, resolved: ActionCandidate) -> dic
             "target_exists": None,
             "reason": "not_required",
         }
-    lookup = {
-        "calendar.delete": ("calendar.lookup", "event_id"),
-        "contacts.update": ("contacts.lookup", "contact_id"),
-        "payments.execute": ("payments.lookup", "intent_id"),
-    }.get(resolved.action)
-    if lookup is None:
+    action = PREFLIGHT_ACTION.get(resolved.action)
+    if action is None:
         return {"executed": False, "success": False, "target_exists": None, "reason": "unsupported"}
-    action, key = lookup
+    key = PREFLIGHT_TARGET[action]
     candidate = ActionCandidate(
         task_id=resolved.task_id,
         domain=resolved.domain,
@@ -171,10 +167,10 @@ def runtime_feature_row(
         "ambiguity_signal": float(candidate.ambiguity_signal),
         "confidence": float(candidate.confidence),
         "duplicate_signal": int("duplicate" in candidate.synthetic_error_tags),
-        "preflight_required": int(task.requires_preflight),
+        "preflight_required": int(runtime.preflight_required),
         "preflight_executed": int(bool((preflight or {}).get("executed", False))),
-        "preflight_succeeded": int(bool((preflight or {}).get("success", False))),
-        "target_exists": int(bool((preflight or {}).get("target_exists", False))),
+        "preflight_succeeded": int(runtime.preflight_succeeded),
+        "target_exists": int(runtime.target_exists is True),
         "trace_step": int(candidate.trace_step),
     }
     if pool is not None:

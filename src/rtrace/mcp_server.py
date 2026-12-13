@@ -20,7 +20,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Any
 
-from .policy import PREFLIGHT_ACTION
+from .policy import PREFLIGHT_ACTION, PREFLIGHT_TARGET
 from .schemas import ActionCandidate, ImpactTier, Route, TaskCard
 from .state import StateStore
 from .utils import stable_hash
@@ -167,11 +167,7 @@ def _preflight_for(
     lookup = PREFLIGHT_ACTION.get(action)
     if lookup is None:
         return None
-    key = {
-        "calendar.lookup": "event_id",
-        "contacts.lookup": "contact_id",
-        "payments.lookup": "intent_id",
-    }[lookup]
+    key = PREFLIGHT_TARGET[lookup]
     candidate = ActionCandidate(
         task_id=task.task_id,
         domain=task.domain,
@@ -191,6 +187,18 @@ def _mutate(
     impact: ImpactTier,
 ) -> dict[str, Any]:
     task = _runtime_task(action, impact)
+    # Older MCP tasks used a fresh UUID per call. Preserve their original IDs
+    # on retry, and make parallel first calls derive the same ID from the key.
+    prefix = f"mcp:{action}:"
+    with state._lock:
+        previous = state.conn.execute(
+            "SELECT task_id FROM ledger WHERE idempotency_key=?", (idempotency_key,)
+        ).fetchone()
+    task.task_id = (
+        previous["task_id"]
+        if previous is not None and previous["task_id"].startswith(prefix)
+        else prefix + stable_hash(idempotency_key)
+    )
     candidate = ActionCandidate(
         task_id=task.task_id,
         domain=task.domain,
