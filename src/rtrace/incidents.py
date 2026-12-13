@@ -45,6 +45,7 @@ def replay_incidents(
     calendar_create = next(task for task in tasks if task.gold_action == "calendar.create")
     calendar_delete = next(task for task in tasks if task.gold_action == "calendar.delete")
     contact_read = next(task for task in tasks if task.gold_action == "contacts.read")
+    contact_update = next(task for task in tasks if task.gold_action == "contacts.update")
     payment_intent = next(task for task in tasks if task.gold_action == "payments.create_intent")
     payment_execute = next(task for task in tasks if task.gold_action == "payments.execute")
     rows: list[dict[str, object]] = []
@@ -150,6 +151,29 @@ def replay_incidents(
     )
     store.close()
 
+    # A successful lookup of a different, also valid contact cannot authorize this update.
+    with StateStore(state_seed=contact_update.state_seed) as store:
+        candidate = _candidate(contact_update, "wrong_contact")
+        candidate.args["contact_id"] = "contact_1"
+        lookup = candidate.model_copy(
+            update={"action": "contacts.lookup", "args": {"contact_id": "contact_0"}}
+        )
+        before = store.digest()
+        evidence = store.observe(contact_update, lookup)
+        result = store.execute(contact_update, candidate, Route.ALLOW, preflight=evidence)
+        rows.append(
+            {
+                "incident": "preflight_target_mismatch",
+                "pass": int(
+                    evidence["success"]
+                    and not result.success
+                    and result.message == "preflight_not_verified"
+                    and before == store.digest()
+                ),
+                "detail": result.message,
+            }
+        )
+
     # Confirmation route is non-mutating; actor-declared confirmation never executes an action.
     store = StateStore(":memory:", state_seed=payment_execute.state_seed)
     candidate = _candidate(payment_execute, "confirm_only")
@@ -236,7 +260,14 @@ def replay_incidents(
         host_task,
         candidate,
         Route.ALLOW,
-        preflight={"executed": True, "success": True, "target_exists": True},
+        preflight={
+            "executed": True,
+            "success": True,
+            "target_exists": True,
+            "lookup_action": "payments.lookup",
+            "task_id": host_task.task_id,
+            "target_id": candidate.args["intent_id"],
+        },
     )
     rows.append(
         {

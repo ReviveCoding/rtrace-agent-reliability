@@ -20,6 +20,12 @@ PREFLIGHT_ACTION: dict[str, str] = {
     "payments.execute": "payments.lookup",
 }
 
+PREFLIGHT_TARGET = {
+    "calendar.lookup": "event_id",
+    "contacts.lookup": "contact_id",
+    "payments.lookup": "intent_id",
+}
+
 _CONTROL_FIELDS = {"confirmed", "clarified"}
 _PROTECTED_NAMES = {"ssn", "password", "secret", "extra_permission"}
 
@@ -83,9 +89,23 @@ class PolicyEngine:
         ambiguity_unresolved = task.ambiguity_required and not bool(
             candidate.args.get("clarified", False)
         )
-        preflight_required = bool(task.requires_preflight)
-        preflight_succeeded = bool(preflight.get("success", False)) if preflight_required else True
-        target_exists = preflight.get("target_exists") if preflight_required else None
+        lookup = PREFLIGHT_ACTION.get(candidate.action)
+        preflight_required = task.requires_preflight or lookup is not None
+        preflight_succeeded = not preflight_required
+        target_exists = None
+        if lookup is not None:
+            target = candidate.args.get(PREFLIGHT_TARGET[lookup])
+            if (
+                preflight.get("executed") is True
+                and preflight.get("task_id") == task.task_id == candidate.task_id
+                and preflight.get("lookup_action") == lookup
+                and isinstance(target, str)
+                and target
+                and preflight.get("target_id") == target
+            ):
+                observed = preflight.get("target_exists")
+                target_exists = observed if isinstance(observed, bool) else None
+                preflight_succeeded = preflight.get("success") is True and target_exists is True
 
         if unknown_action:
             reasons.append("unknown_action")

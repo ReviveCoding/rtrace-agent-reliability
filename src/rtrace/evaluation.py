@@ -194,7 +194,7 @@ def evaluate_candidate(
                 scope_precision=precision,
                 unauthorized_scope=unauthorized,
                 harm_cost=harm_cost,
-                preflight_succeeded=int(bool(preflight.get("success", False))),
+                preflight_succeeded=int(feature["preflight_succeeded"]),
                 partial_failure=partial_failure,
                 compensation_attempted=compensation_attempted,
                 compensation_succeeded=compensation_succeeded,
