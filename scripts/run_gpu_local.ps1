@@ -3,7 +3,7 @@ param(
     [ValidateSet("Verify", "Full")]
     [string]$Mode = "Verify",
     [string]$RepoRoot = "",
-    [string]$RunRootBase = "C:\Users\bjw-0\ML_Outputs\Apple02_rtrace_agentic_ai_reliability",
+    [string]$RunRootBase = "$HOME\ML_Outputs\Apple02_rtrace_agentic_ai_reliability",
     [string]$ModelId = "Qwen/Qwen3-4B",
     [string]$ModelRevision = "",
     [int]$Seed = 17,
