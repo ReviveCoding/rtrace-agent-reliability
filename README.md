@@ -109,3 +109,7 @@ GitHub Actions is configured for Python 3.11/3.13 tests, quality/type checks, cl
 ## Documentation
 
 See `PRE_EXECUTION_VERIFICATION_v0.6.11.md`, `VERIFICATION_REPORT_V0.6.11.md`, `docs/preflight_hardening_v0.6.11.md`, `docs/validation_contract.md`, `docs/monitoring_spec.md`, and `docs/operations.md`.
+
+## Technical report
+
+[PDF](TECHNICAL_REPORT.pdf) · [LaTeX source](TECHNICAL_REPORT.tex) · [Short report](TECHNICAL_REPORT.md)

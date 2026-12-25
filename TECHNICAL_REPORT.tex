@@ -1,0 +1,188 @@
+% Build with pdfLaTeX. All tables and references are embedded.
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,mathpazo}
+\usepackage[scaled=.92]{helvet}
+\usepackage{courier,geometry,booktabs,tabularx,xcolor,graphicx,hyperref}
+\geometry{top=1.08in,bottom=1.02in,left=1.04in,right=1.04in,headheight=16pt,headsep=23pt,footskip=34pt}
+\definecolor{Ink}{HTML}{162F46}
+\definecolor{Teal}{HTML}{006E68}
+\definecolor{Mist}{HTML}{EDF5F3}
+\definecolor{Muted}{HTML}{455D6A}
+\hypersetup{pdftitle={Assisted and autonomous completion in stateful tool use},pdfauthor={Jinwoo Bae},colorlinks=true,urlcolor=Teal,linkcolor=Teal,pdfdisplaydoctitle=true}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{6pt}
+\renewcommand{\arraystretch}{1.28}
+\setlength{\tabcolsep}{4.5pt}
+\raggedbottom
+\setlength{\emergencystretch}{3em}
+\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
+\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+\newcommand{\mathline}[1]{\par\begingroup
+\setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
+\colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
+\newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\makeatletter
+\def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize rtrace-agent-reliability}}
+\def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
+\let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
+\makeatother
+\pagestyle{research}
+\begin{document}
+\color{Ink}
+\linespread{1.075}\selectfont
+
+
+\pdfbookmark[0]{Assisted and autonomous completion in stateful tool use}{opening}
+
+\kicker{01\quad RESEARCH QUESTION}
+
+{\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Assisted and autonomous completion in stateful tool use\par}
+
+{\small\sffamily Jinwoo Bae\quad\textcolor{Muted}{25 December 2026}\par}
+
+\textcolor{Teal}{\rule{\linewidth}{.9pt}}
+
+R-TRACE evaluates proposed calendar, contact and payment-intent actions before they change persistent state. The synthetic SafeAssist-MCP benchmark distinguishes a safe outcome after host assistance from one the agent reaches independently. The gap between those endpoints determines how much of the gain can be attributed to autonomous execution.
+
+\sub{Main finding}
+
+Most of the gap between C0 and C5 appears when the host can intervene. An application that values fully autonomous finishes more highly can express that preference explicitly.
+
+\sub{Intervention and controls}
+
+A proposal can proceed, trigger clarification, require confirmation or be blocked. Compensation applies after a partial mutation. The evaluator uses SQLite state and an execution ledger to check what actually happened. C0 is the deterministic reference. C3 adds a calibrated critic. C4 uses reference conditioning and C5 adds structured correction of the requested action scope.
+
+\medskip
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.36\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.4\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.24\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Comparison & \bfseries\color{Teal} Endpoint & \bfseries\color{Teal} Study scope \\
+\midrule
+Deterministic and assisted policies & Safe completion with and without help & Five seeds \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/rtrace-agent-reliability/tree/ae1b12440b452a5add27ebf8ab7557bb2b96ea32}{\texttt{ae1b12440b45}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
+\normalsize
+
+\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+\begingroup 
+
+\sub{Five-seed evaluation}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.42857\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-36pt\relax}>{\raggedright\arraybackslash}p{0.14286\dimexpr\linewidth-36pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Rate & \bfseries\color{Teal} C0 & \bfseries\color{Teal} C3 & \bfseries\color{Teal} C4 & \bfseries\color{Teal} C5 \\
+\midrule
+Safe completion & 35.50\% & 84.78\% & 86.06\% & 89.33\% \\
+Autonomous safe completion & 35.50\% & 36.33\% & 32.94\% & 37.56\% \\
+Critical false greenlight & 13.67\% & 1.56\% & 0.72\% & 0.78\% \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The 53.83 percentage point gain over C0 includes assisted outcomes. Against C3, C5 gained 4.56 points in safe completion (95\% bootstrap interval 3.72 to 5.28) and 1.22 points in autonomous completion (\ensuremath{-}1.00 to 3.28). Unauthorized scope fell from 4.39\% to 1.61\%. Risk PR-AUC declined from 0.443 to 0.320. These results distinguish the effect of the decision policy from the quality of its risk ranking.
+
+\sub{Numerical check}
+
+\mathline{89.33-37.56=51.77,\qquad37.56-35.50=2.06}
+
+The first difference is the share of all requests with an assisted safe outcome under C5 if autonomous success is nested. The second is the autonomous gain over the deterministic policy. Both depend on how intervention is logged.
+
+\endgroup
+
+\chaptertitle{03\quad ANALYSIS}{How much of the gain needs host assistance?}
+
+Let $S$ denote safe completion and $A$ autonomous safe completion. Assume the autonomous events form a subset of the safe completions and share the same denominator. Give each assisted safe outcome weight $w$ and each autonomous safe outcome weight one.
+
+\sub{Proposition}
+
+The weighted score is a linear interpolation between autonomous and total success. It remains bounded by those rates when $0\le w\le1$.
+
+\mathline{V_w=A+w(S-A),\qquad \Delta V_w=\Delta A+w(\Delta S-\Delta A).}
+
+\textbf{Derivation.} Partition safe outcomes into autonomous and assisted cases. The events are disjoint and exhaustive under the stated assumption. Weight their rates and subtract the reference score. Because C0 has equal rates, the C5 advantage over C0 varies from 2.06 points at zero weight to 53.83 at full weight using the printed values.
+
+\sub{Sensitivity to assumptions}
+
+\par\begingroup\sffamily\small\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.32\dimexpr\linewidth-18pt\relax}>{\raggedright\arraybackslash}p{0.34\dimexpr\linewidth-18pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Assistance weight & \bfseries\color{Teal} C5 score, \% & \bfseries\color{Teal} Gain over C0, pp \\
+\midrule
+0 & 37.56 & 2.06 \\
+0.25 & 50.5025 & 15.0025 \\
+0.5 & 63.445 & 27.945 \\
+0.75 & 76.3875 & 40.8875 \\
+1 & 89.33 & 53.83 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The sensitivity calculation does not compensate for a failed safety or calibration rule. At half weight C5 earns credit equivalent to 63.445\% autonomous completions. The paired C3 contrast uses the unrounded measurements and its own uncertainty calculation.
+
+\chaptertitle{04\quad VERIFICATION}{Opportunity and exposure}
+
+\kicker{Audit unit\quad scenario within seed}
+
+Determine assistance from the trace before joining the final success flag. Check the subset condition case by case. Keep compensation after a partial mutation visible when counting unsafe transitions. Recompute the paired criteria within each seed, then apply the registered conjunction to the complete seed list.
+
+\sub{Statistical considerations}
+
+When a policy can act only after a specific event, let $O$ mark that opportunity and let $D$ be the paired outcome change. Decompose the overall comparison before assigning credit to the component that acts on those events.
+
+\mathline{E[D]=P(O)E[D\mid O]+P(O^c)E[D\mid O^c].}
+
+This follows by partitioning every realized difference. If the policies are identical outside the opportunity set, the second term vanishes. If their earlier decisions change which opportunities arise, a common pre-action definition is needed before giving the conditional contrast a causal interpretation.
+
+For an audit, preserve the scheduled population, the eligible subset, the actions actually attempted and their outcomes as four distinct counts. Compare first divergence times on shared initial conditions. An attempted intervention that fails to alter the terminal outcome still belongs in the action count. A run with no opportunity contributes to overall performance even though it supplies little information about the component.
+
+\sub{Release test}
+
+The five-seed release record failed the paired autonomy criterion for seed 17 and calibration nonregression for seeds 23 and 29. The average improvement cannot override those rules. Reconcile the per-seed table before inspecting the release summary. These tables are archived under v0.6.11. {\small\texttt{make verify}} exercises the smaller deterministic topology and cannot reproduce a full GPU run.
+
+\chaptertitle{05\quad SOURCES}{Evidence and references}
+
+\sub{rtrace-agent-reliability}
+
+{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+
+\begingroup\small\raggedright
+
+\entry{R1}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/README.md}{Project documentation}}
+
+\entry{R2}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/evidence/v0.6.11/gpu_full_20260707_113317/multiseed/multiseed_summary.csv}{evidence/\allowbreak{}v0.6.11/\allowbreak{}gpu\_\allowbreak{}full\_\allowbreak{}20260707\_\allowbreak{}113317/\allowbreak{}multiseed/\allowbreak{}multiseed\_\allowbreak{}summary.csv}}
+
+\entry{R3}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/evidence/v0.6.11/gpu_full_20260707_113317/multiseed/c5_vs_c3_seed_level_summary.csv}{evidence/\allowbreak{}v0.6.11/\allowbreak{}gpu\_\allowbreak{}full\_\allowbreak{}20260707\_\allowbreak{}113317/\allowbreak{}multiseed/\allowbreak{}c5\_\allowbreak{}vs\_\allowbreak{}c3\_\allowbreak{}seed\_\allowbreak{}level\_\allowbreak{}summary.csv}}
+
+\entry{R4}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/evidence/v0.6.11/gpu_full_20260707_113317/multiseed/multiseed_release_summary.json}{evidence/\allowbreak{}v0.6.11/\allowbreak{}gpu\_\allowbreak{}full\_\allowbreak{}20260707\_\allowbreak{}113317/\allowbreak{}multiseed/\allowbreak{}multiseed\_\allowbreak{}release\_\allowbreak{}summary.json}}
+
+\entry{R5}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/docs/validation_contract.md}{docs/\allowbreak{}validation\_\allowbreak{}contract.md}}
+
+\endgroup
+
+\sub{Methods and data}
+
+ToolSandbox and tau-bench [M1, M2] motivate checking application state as well as the returned text. Calibration [M3] concerns the critic. The structured action correction and compensation rules belong to the local benchmark.
+
+\begingroup\small\raggedright
+
+\entry{M1}{\href{https://arxiv.org/abs/2408.04682}{Jiarui Lu et al. (2024). ToolSandbox: A Stateful, Conversational, Interactive Evaluation Benchmark for LLM Tool Use Capabilities. arXiv 2408.04682.}}
+
+\entry{M2}{\href{https://arxiv.org/abs/2406.12045}{Shunyu Yao et al. (2024). tau-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains. arXiv 2406.12045.}}
+
+\entry{M3}{\href{https://proceedings.mlr.press/v70/guo17a.html}{Chuan Guo et al. (2017). On Calibration of Modern Neural Networks. ICML, PMLR 70.}}
+
+\entry{M4}{\href{https://arxiv.org/abs/1705.08500}{Yonatan Geifman, Ran El-Yaniv (2017). Selective Classification for Deep Neural Networks. arXiv 1705.08500.}}
+
+\endgroup
+
+\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+{\small\sffamily\href{https://github.com/ReviveCoding/rtrace-agent-reliability}{ReviveCoding / rtrace-agent-reliability}\par}
+
+\end{document}
