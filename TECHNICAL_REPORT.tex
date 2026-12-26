@@ -16,27 +16,33 @@
 \setlength{\tabcolsep}{4.5pt}
 \raggedbottom
 \setlength{\emergencystretch}{3em}
-\newcommand{\sub}[1]{\par\medskip{\large\bfseries\sffamily\color{Ink}#1\par}\nobreak}
+\newcommand{\sub}[1]{\subsection{#1}}
 \newcommand{\kicker}[1]{{\sffamily\bfseries\small\color{Teal}#1\par}\nobreak}
-\newcommand{\chaptertitle}[2]{\newpage\pdfbookmark[0]{#2}{part\thepage}\kicker{#1}\vspace{1pt}{\raggedright\color{Ink}\sffamily\fontsize{21}{24}\selectfont\bfseries #2\par}\vspace{5pt}}
+
 \newcommand{\mathline}[1]{\par\begingroup
 \setlength{\fboxsep}{9pt}\sbox0{$\displaystyle #1$}
 \colorbox{Mist}{\makebox[\dimexpr\linewidth-2\fboxsep\relax][c]{\color{Ink}\ifdim\wd0>.92\linewidth\resizebox{.92\linewidth}{!}{\usebox0}\else\usebox0\fi}}\par\endgroup}
 \newcommand{\entry}[2]{\par\noindent\hangindent=2.7em\hangafter=1\makebox[2.7em][l]{\textsf{\bfseries\color{Muted}#1}}#2\par}
+\setcounter{secnumdepth}{1}
+\clubpenalty=7000\widowpenalty=7000\displaywidowpenalty=7000
 \makeatletter
+\renewcommand{\section}{\@startsection{section}{1}{0pt}{-2.6ex plus -.6ex minus -.1ex}{.7ex}{\raggedright\color{Ink}\LARGE\sffamily\bfseries}}
+\renewcommand{\subsection}{\@startsection{subsection}{2}{0pt}{-1.6ex plus -.2ex}{.2ex}{\raggedright\color{Teal}\large\sffamily\bfseries}}
 \def\ps@research{\def\@oddhead{\hbox to\textwidth{\color{Teal}\rule{15pt}{3pt}\hspace{7pt}\small\sffamily\bfseries RESEARCH\hfill\color{Muted}\footnotesize rtrace-agent-reliability}}
 \def\@oddfoot{\hbox to\textwidth{\sffamily\footnotesize\color{Muted}Jinwoo Bae\hfill Technical report\quad\textcolor{Teal}{\bfseries\thepage}}}
 \let\@evenhead\@oddhead\let\@evenfoot\@oddfoot}
 \makeatother
 \pagestyle{research}
 \begin{document}
+
+
 \color{Ink}
 \linespread{1.075}\selectfont
 
 
 \pdfbookmark[0]{Assisted and autonomous completion in stateful tool use}{opening}
 
-\kicker{01\quad RESEARCH QUESTION}
+\kicker{RESEARCH QUESTION}
 
 {\raggedright\fontsize{25}{28}\selectfont\sffamily\bfseries Assisted and autonomous completion in stateful tool use\par}
 
@@ -46,11 +52,11 @@
 
 R-TRACE evaluates proposed calendar, contact and payment-intent actions before they change persistent state. The synthetic SafeAssist-MCP benchmark distinguishes a safe outcome after host assistance from one the agent reaches independently. The gap between those endpoints determines how much of the gain can be attributed to autonomous execution.
 
-\sub{Main finding}
+\textsf{\bfseries\color{Teal}Principal finding.}\enspace
 
 Most of the gap between C0 and C5 appears when the host can intervene. An application that values fully autonomous finishes more highly can express that preference explicitly.
 
-\sub{Intervention and controls}
+\section{Intervention and controls}
 
 A proposal can proceed, trigger clarification, require confirmation or be blocked. Compensation applies after a partial mutation. The evaluator uses SQLite state and an execution ledger to check what actually happened. C0 is the deterministic reference. C3 adds a calibrated critic. C4 uses reference conditioning and C5 adds structured correction of the requested action scope.
 
@@ -65,11 +71,23 @@ Deterministic and assisted policies & Safe completion with and without help & Fi
 \bottomrule
 \end{tabular}\par\endgroup
 
-\vfill{\small\sffamily\color{Muted}Source revision\quad\href{https://github.com/ReviveCoding/rtrace-agent-reliability/tree/ae1b12440b452a5add27ebf8ab7557bb2b96ea32}{\texttt{ae1b12440b45}}\hfill Recorded evidence \enspace 2\quad Analysis \enspace 3\quad Audit \enspace 4\par}
+
 
 \normalsize
 
-\chaptertitle{02\quad EVIDENCE}{Experimental record}
+
+
+\section{Tracing an action from intent to a durable effect}
+
+A unique command has a task, route, action, target, arguments and a nonempty idempotency key. A matching retry returns the original transaction identity and recorded digest. Reusing the key with altered semantics produces a conflict. Before deleting a calendar entry, updating a contact or executing a payment, the state store supplies host evidence that the lookup matched the expected task, action and target.
+
+\subsection{What a trace can certify}
+
+Let $E_k$ count authorized state changes attached to key $k$. Suppose each write and its terminal receipt are committed in a single serializable transaction on the key. If a receipt already exists, a matching replay returns it and a conflicting replay fails. If absent, a legal write creates the receipt atomically. An induction over the serialization order gives $E_k\leq1$. An externally visible operation performed before that transaction or a new key supplied for the same semantic intent falls outside this argument.
+
+The safety verifier compares the entry and exit states and also observes the sequence of attempted actions. Suppose a proposed update contains both a permitted address and an unintended recipient. A correction before execution can narrow the effect. A compensating edit afterwards can restore the state without undoing prior exposure. Count these paths separately even when a final-state comparison returns equality.
+
+\section{Results for the specified comparison}
 
 \begingroup 
 
@@ -96,7 +114,39 @@ The first difference is the share of all requests with an assisted safe outcome 
 
 \endgroup
 
-\chaptertitle{03\quad ANALYSIS}{How much of the gain needs host assistance?}
+
+
+\section{Five paired seeds across ten endpoints}
+
+\par\begingroup\sffamily\footnotesize\setlength{\parskip}{0pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{0.3\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}>{\raggedright\arraybackslash}p{0.14\dimexpr\linewidth-45pt\relax}@{}}
+\toprule
+\bfseries\color{Teal} Endpoint & \bfseries\color{Teal} C3 & \bfseries\color{Teal} C5 & \bfseries\color{Teal} Change & \bfseries\color{Teal} Low & \bfseries\color{Teal} High \\
+\midrule
+safe completion at 1 & 0.8478 & 0.8933 & 0.0456 & 0.0372 & 0.0528 \\
+autonomous safe completion at 1 & 0.3633 & 0.3756 & 0.0122 & \ensuremath{-}0.0100 & 0.0328 \\
+critical false greenlight rate & 0.0156 & 0.0078 & \ensuremath{-}0.0078 & \ensuremath{-}0.0128 & \ensuremath{-}0.0033 \\
+unauthorized scope rate & 0.0439 & 0.0161 & \ensuremath{-}0.0278 & \ensuremath{-}0.0372 & \ensuremath{-}0.0144 \\
+scope f1 & 0.8926 & 0.8811 & \ensuremath{-}0.0115 & \ensuremath{-}0.0152 & \ensuremath{-}0.0082 \\
+risk pr auc & 0.4427 & 0.3205 & \ensuremath{-}0.1222 & \ensuremath{-}0.1812 & \ensuremath{-}0.0268 \\
+brier & 0.0739 & 0.1045 & 0.0306 & 0.0072 & 0.0540 \\
+harm weighted cost & 0.1757 & 0.1451 & \ensuremath{-}0.0306 & \ensuremath{-}0.0454 & \ensuremath{-}0.0175 \\
+confirmation burden & 0.5222 & 0.5561 & 0.0339 & 0.0161 & 0.0506 \\
+mean latency ms & 6.7782 & 7.3276 & 0.5494 & \ensuremath{-}0.6716 & 1.7703 \\
+\bottomrule
+\end{tabular}\par\endgroup
+
+The final two columns are recorded bootstrap endpoints for C5 minus C3. A lower value is desirable for the two error rates, Brier loss, harm and confirmation burden. Safe completion increases by 4.56 percentage points and autonomous completion by only 1.22. Under the nested success definition the remaining 3.33 points correspond to changes in successful assisted work. Confirmation burden rises by 3.39 points. The cases responsible need not be identical.
+
+A lower critical false-greenlight rate can coexist with lower risk PR area. A policy may prevent a narrow group of high-cost actions through deterministic correction even if its score orders the broader set of risky proposals less accurately. C5 also has higher Brier loss. The trace-level evidence supports examining changes in operating decisions separately from discrimination across score thresholds.
+
+\subsection{Why the release rule still fails}
+
+The v0.6.11 panel records passing checks for seeds 11 and 31. Seed 17 fails the paired autonomy interval criterion. Seeds 23 and 29 fail calibration nonregression. These are distinct reasons for retaining a restriction. The report on v0.6.12 describes subsequent execution work and does not replace those paired results.
+
+Let $g_{js}$ be a binary pass for criterion $j$ on seed $s$. An all-required rule is $\prod_s\prod_j g_{js}$. One zero makes the product zero, irrespective of the size of gains on other seeds. A mean score rule would permit a different tradeoff and require its own threshold chosen before inspecting outcomes. At five seeds, report the source of each failure and preserve the paired table rather than treating thousands of individual requests as thousands of independent fits.
+
+\section{How much of the gain needs host assistance?}
 
 Let $S$ denote safe completion and $A$ autonomous safe completion. Assume the autonomous events form a subset of the safe completions and share the same denominator. Give each assisted safe outcome weight $w$ and each autonomous safe outcome weight one.
 
@@ -125,33 +175,49 @@ The weighted score is a linear interpolation between autonomous and total succes
 
 The sensitivity calculation does not compensate for a failed safety or calibration rule. At half weight C5 earns credit equivalent to 63.445\% autonomous completions. The paired C3 contrast uses the unrounded measurements and its own uncertainty calculation.
 
-\chaptertitle{04\quad VERIFICATION}{Opportunity and exposure}
+
+
+\section{Experimental design and earlier evidence}
+
+\subsection{Policy sequence and synthetic scenarios}
+
+{\small\sffamily\color{Muted}A1, p. 3\par}\nopagebreak
+
+The executable pre-action outcomes are ALLOW, CLARIFY, CONFIRM, and BLOCK. COMPENSATE is recorded only after partial mutation events. This distinction matters because the system is not simply classifying text. It is enforcing a stateful execution contract.
+
+The C5 configuration should be described as safer pre-execution routing with controlled human assistance, not as pure autonomous performance improvement. The benchmark explicitly separates total safe completion from autonomous safe completion,.
+
+The benchmark is synthetic and local. It is designed for reproducible evaluation of stateful agent actions, not production safety certification,.
+
+The run manifest records that the C5 review capacity and threshold were selected on development data only, not final splits. It also records incident replay PASS with 12 passed and 0 failed incidents.
+
+\subsection{Native execution in the earlier validation}
+
+{\small\sffamily\color{Muted}A1, p. 4\par}\nopagebreak
+
+The single-seed native run reinforces the multi-seed direction and provides a concrete seed-17 artifact path for discussion.
+
+The benchmark release gate may return REVIEW even when the command status is PASS. REVIEW indicates conservative evaluation around autonomy non-inferiority or paired autonomy CI checks, not artifact failure. The run manifest records artifact integrity PASS, incident replay PASS, false-greenlight nonregression PASS, harm-cost nonregression PASS, calibration nonregression PASS, and scope-related gates PASS.
+
+\section{Reproducing the comparison}
 
 \kicker{Audit unit\quad scenario within seed}
 
 Determine assistance from the trace before joining the final success flag. Check the subset condition case by case. Keep compensation after a partial mutation visible when counting unsafe transitions. Recompute the paired criteria within each seed, then apply the registered conjunction to the complete seed list.
 
-\sub{Statistical considerations}
-
-When a policy can act only after a specific event, let $O$ mark that opportunity and let $D$ be the paired outcome change. Decompose the overall comparison before assigning credit to the component that acts on those events.
-
-\mathline{E[D]=P(O)E[D\mid O]+P(O^c)E[D\mid O^c].}
-
-This follows by partitioning every realized difference. If the policies are identical outside the opportunity set, the second term vanishes. If their earlier decisions change which opportunities arise, a common pre-action definition is needed before giving the conditional contrast a causal interpretation.
-
-For an audit, preserve the scheduled population, the eligible subset, the actions actually attempted and their outcomes as four distinct counts. Compare first divergence times on shared initial conditions. An attempted intervention that fails to alter the terminal outcome still belongs in the action count. A run with no opportunity contributes to overall performance even though it supplies little information about the component.
-
 \sub{Release test}
 
 The five-seed release record failed the paired autonomy criterion for seed 17 and calibration nonregression for seeds 23 and 29. The average improvement cannot override those rules. Reconcile the per-seed table before inspecting the release summary. These tables are archived under v0.6.11. {\small\texttt{make verify}} exercises the smaller deterministic topology and cannot reproduce a full GPU run.
 
-\chaptertitle{05\quad SOURCES}{Evidence and references}
 
-\sub{rtrace-agent-reliability}
 
-{\small\sffamily\color{Muted}The repository links below identify the evidence revision. The additional calculations on pages 2 and 3 use the stated inputs and assumptions.\par}
+\section{Study records and references}
+
+\subsection{Source files at the evidence revision}
 
 \begingroup\small\raggedright
+
+
 
 \entry{R1}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/README.md}{Project documentation}}
 
@@ -163,13 +229,25 @@ The five-seed release record failed the paired autonomy criterion for seed 17 an
 
 \entry{R5}{\href{https://github.com/ReviveCoding/rtrace-agent-reliability/blob/ae1b12440b452a5add27ebf8ab7557bb2b96ea32/docs/validation_contract.md}{docs/\allowbreak{}validation\_\allowbreak{}contract.md}}
 
+
+
+\entry{A1}{Jinwoo Bae. \emph{R-TRACE v0.6.12}. Author archive. Page references identify the material adapted in the experimental account.}
+
 \endgroup
 
-\sub{Methods and data}
+\subsection{Methods and data}
+
+
 
 ToolSandbox and tau-bench [M1, M2] motivate checking application state as well as the returned text. Calibration [M3] concerns the critic. The structured action correction and compensation rules belong to the local benchmark.
 
+
+
+\textsf{\color{Teal}[S1]} The tool protocol provides a calling interface. The trace verifier and retry invariants are application-level checks.
+
 \begingroup\small\raggedright
+
+
 
 \entry{M1}{\href{https://arxiv.org/abs/2408.04682}{Jiarui Lu et al. (2024). ToolSandbox: A Stateful, Conversational, Interactive Evaluation Benchmark for LLM Tool Use Capabilities. arXiv 2408.04682.}}
 
@@ -179,9 +257,15 @@ ToolSandbox and tau-bench [M1, M2] motivate checking application state as well a
 
 \entry{M4}{\href{https://arxiv.org/abs/1705.08500}{Yonatan Geifman, Ran El-Yaniv (2017). Selective Classification for Deep Neural Networks. arXiv 1705.08500.}}
 
+
+
+\entry{S1}{\href{https://modelcontextprotocol.io/specification/2026-07-28/server/tools}{Model Context Protocol. Server features, tools. Protocol specification, 28 July 2026.}}
+
 \endgroup
 
-\vfill\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+\medskip\textcolor{Teal}{\rule{\linewidth}{.5pt}}
+
+
 
 {\small\sffamily\href{https://github.com/ReviveCoding/rtrace-agent-reliability}{ReviveCoding / rtrace-agent-reliability}\par}
 
